@@ -1,0 +1,97 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: energy-rag-secret
+  namespace: energy-compliance-rag
+type: Opaque
+stringData:
+  AUTH_SECRET: "change-me-in-production"
+  ADMIN_USERNAME: "admin"
+  ADMIN_PASSWORD: "Admin@12345"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: energy-rag-data
+  namespace: energy-compliance-rag
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: energy-rag-backend
+  namespace: energy-compliance-rag
+  labels:
+    app: energy-rag-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: energy-rag-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: energy-rag-backend
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/your-org/energy-compliance-rag-backend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: energy-rag-secret
+          env:
+            - name: APP_DATA_DIR
+              value: /app/data
+            - name: REFUSAL_THRESHOLD
+              value: "0.32"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: energy-rag-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: energy-compliance-rag
+spec:
+  selector:
+    app: energy-rag-backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: energy-rag-frontend
+  namespace: energy-compliance-rag
+  labels:
+    app: energy-rag-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: energy-rag-frontend
+  template:
+    metadata:
+      labels:
+        app: energy-rag-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/your-org/energy-compliance-rag-frontend:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: energy-compliance-rag
+spec:
+  selector:
+    app: energy-rag-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

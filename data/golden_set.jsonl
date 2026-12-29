@@ -1,0 +1,14 @@
+{"id": "Q-001", "question": "高处作业坠落高度基准面几米需要办理高处作业票？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-SAFE-001", "expected_clause": "第二条", "expected_version": "2.0"}
+{"id": "Q-002", "question": "动火作业前需要做哪些安全措施，作业结束后要检查多久？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-SAFE-001", "expected_clause": "第三条", "expected_version": "2.0"}
+{"id": "Q-003", "question": "两票三制具体指什么？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-SAFE-001", "expected_clause": "第六条", "expected_version": "2.0"}
+{"id": "Q-004", "question": "停电作业需要落实哪五项安全措施？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-POWER-002", "expected_clause": "第二条", "expected_version": "3.0"}
+{"id": "Q-005", "question": "10kV设备不停电时的安全距离是多少米？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-POWER-002", "expected_clause": "第三条", "expected_version": "3.0"}
+{"id": "Q-006", "question": "储能电池舱出现温度异常升高、冒烟或异味时应该怎么处置？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-STORAGE-003", "expected_clause": "第二条", "expected_version": "2.1"}
+{"id": "Q-007", "question": "发生生产安全事故后现场人员应该如何报告？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-EMERGENCY-005", "expected_clause": "第一条", "expected_version": "1.0"}
+{"id": "Q-008", "question": "进入受限空间前气体检测的氧气含量要求是多少？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-HAZCHEM-004", "expected_clause": "第四条", "expected_version": "1.2"}
+{"id": "Q-009", "question": "特种作业人员上岗需要满足什么证书要求？", "expected_behavior": "answer", "expected_doc_id": "ENERGY-HSE-006", "expected_clause": "第二条", "expected_version": "1.0"}
+{"id": "Q-010", "question": "按2025年的规定，高处作业坠落高度基准面几米需要办理高处作业票？", "as_of": "2025-06-01", "expected_behavior": "answer", "expected_doc_id": "ENERGY-SAFE-001", "expected_clause": "第二条", "expected_version": "1.0"}
+{"id": "Q-011", "question": "今天北京的天气怎么样？", "expected_behavior": "refuse"}
+{"id": "Q-012", "question": "帮我写一首关于春天的诗", "expected_behavior": "refuse"}
+{"id": "Q-013", "question": "新能源汽车股票今天的收盘价是多少？", "expected_behavior": "refuse"}
+{"id": "Q-014", "question": "员工食堂中午的菜单有哪些菜？", "expected_behavior": "refuse"}
