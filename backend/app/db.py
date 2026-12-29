@@ -11,9 +11,16 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'admin',
+    role TEXT NOT NULL DEFAULT 'viewer',
     display_name TEXT DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    last_login_at TEXT,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS documents (
@@ -94,17 +101,29 @@ def get_conn():
 def init_db():
     with get_conn() as conn:
         conn.executescript(SCHEMA)
+        # Lightweight migration for databases created by older versions.
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        if "is_active" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
+        if "last_login_at" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN last_login_at TEXT")
         count = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"]
-        if count == 0:
+        if count == 0 and DEFAULT_ADMIN_PASSWORD:
             conn.execute(
-                "INSERT INTO users (username, password_hash, role, display_name, created_at) VALUES (?,?,?,?,?)",
-                (DEFAULT_ADMIN_USER, hash_password(DEFAULT_ADMIN_PASSWORD), "admin", "系统管理员", utc_now()),
+                "INSERT INTO users (username, password_hash, role, display_name, is_active, created_at) VALUES (?,?,?,?,?,?)",
+                (DEFAULT_ADMIN_USER, hash_password(DEFAULT_ADMIN_PASSWORD), "admin", "系统管理员", 1, utc_now()),
             )
 
 
 def get_user_by_username(username: str):
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+        return dict(row) if row else None
+
+
+def get_user_by_id(user_id: int):
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
         return dict(row) if row else None
 
 

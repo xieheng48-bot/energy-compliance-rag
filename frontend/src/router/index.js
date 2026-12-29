@@ -7,6 +7,7 @@ import Qa from '../views/Qa.vue'
 import Knowledge from '../views/Knowledge.vue'
 import Evaluation from '../views/Evaluation.vue'
 import Settings from '../views/Settings.vue'
+import Users from '../views/Users.vue'
 
 const routes = [
   { path: '/login', name: 'login', component: Login, meta: { public: true } },
@@ -20,6 +21,7 @@ const routes = [
       { path: 'knowledge', name: 'knowledge', component: Knowledge, meta: { title: '知识库管理', subtitle: '法规、制度、SOP 与版本维护' } },
       { path: 'evaluation', name: 'evaluation', component: Evaluation, meta: { title: '评测中心', subtitle: '金标集回归与分层指标' } },
       { path: 'settings', name: 'settings', component: Settings, meta: { title: '系统设置', subtitle: '模型、检索、部署与接口配置' } },
+      { path: 'users', name: 'users', component: Users, meta: { title: '用户与权限', subtitle: '企业账号、角色权限与密码管理' } },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

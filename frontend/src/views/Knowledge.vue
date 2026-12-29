@@ -6,7 +6,7 @@
           <div class="card-title">知识库文档</div>
           <div class="card-sub">支持同一文档多版本并存，问答默认只检索现行有效版本</div>
         </div>
-        <button v-if="auth.isAdmin" class="btn btn-primary" @click="openCreate">+ 新增文档</button>
+        <button v-if="auth.canEdit" class="btn btn-primary" @click="openCreate">+ 新增文档</button>
       </div>
 
       <div class="form-row-3" style="margin-bottom: 14px">
@@ -63,7 +63,7 @@
               <td>{{ doc.clause_count }}</td>
               <td style="text-align: right; white-space: nowrap">
                 <button class="btn btn-sm" @click="openDetail(doc)">查看</button>
-                <button v-if="auth.isAdmin" class="btn btn-sm btn-danger" style="margin-left: 6px" @click="removeDoc(doc)">删除</button>
+                <button v-if="auth.canEdit" class="btn btn-sm btn-danger" style="margin-left: 6px" @click="removeDoc(doc)">删除</button>
               </td>
             </tr>
             <tr v-if="!items.length">
@@ -111,6 +111,10 @@
         </div>
         <form class="modal-body" @submit.prevent="submitCreate">
           <div v-if="formError" class="alert">{{ formError }}</div>
+          <div class="tabs" style="margin-bottom: 2px">
+            <button type="button" class="tab" :class="{ active: entryMode === 'manual' }" @click="entryMode = 'manual'">在线录入</button>
+            <button type="button" class="tab" :class="{ active: entryMode === 'upload' }" @click="entryMode = 'upload'">上传文件（PDF / Word / Markdown / TXT）</button>
+          </div>
           <div class="form-row">
             <div class="field">
               <label>文档编号 doc_id *</label>
@@ -163,9 +167,16 @@
               <input v-model.trim="form.source" class="input" placeholder="手动录入" />
             </div>
           </div>
-          <div class="field">
+          <div v-if="entryMode === 'manual'" class="field">
             <label>正文 *（Markdown 或纯文本，按“第X条”自动切分条款）</label>
             <textarea v-model="form.content" class="textarea" style="min-height: 180px" placeholder="## 第一章 总则&#10;### 第一条 ..." required></textarea>
+          </div>
+          <div v-else class="field">
+            <label>上传文件 *（单个文件 ≤ 20MB；扫描件 PDF 请先 OCR）</label>
+            <input type="file" class="input" accept=".pdf,.docx,.md,.markdown,.txt" @change="onFileChange" />
+            <div class="citation-meta" style="margin-top: 4px">
+              {{ selectedFile ? '已选择：' + selectedFile.name + '（' + Math.max(1, Math.round(selectedFile.size / 1024)) + ' KB）' : '支持 PDF、Word(.docx)、Markdown、TXT；系统自动解析并按“第X条”切分入库。' }}
+            </div>
           </div>
           <div class="modal-footer" style="padding: 0; border: none; background: transparent">
             <button type="button" class="btn" @click="showCreate = false">取消</button>
@@ -189,6 +200,8 @@ const filters = reactive({ keyword: '', specialty: '', status: '' })
 const error = ref('')
 const detail = ref(null)
 const showCreate = ref(false)
+const entryMode = ref('manual')
+const selectedFile = ref(null)
 const saving = ref(false)
 const formError = ref('')
 const today = new Date().toISOString().slice(0, 10)
@@ -246,6 +259,8 @@ async function openDetail(doc) {
 
 function openCreate() {
   formError.value = ''
+  entryMode.value = 'manual'
+  selectedFile.value = null
   Object.assign(form, {
     doc_id: '',
     title: '',
@@ -262,13 +277,31 @@ function openCreate() {
   showCreate.value = true
 }
 
+function onFileChange(e) {
+  selectedFile.value = e.target.files && e.target.files[0] ? e.target.files[0] : null
+}
+
 async function submitCreate() {
-  saving.value = true
   formError.value = ''
+  if (entryMode.value === 'upload' && !selectedFile.value) {
+    formError.value = '请选择要上传的文件'
+    return
+  }
+  saving.value = true
   try {
-    const payload = { ...form }
-    if (!payload.expiry_date) payload.expiry_date = null
-    await api('/documents', { method: 'POST', body: JSON.stringify(payload) })
+    if (entryMode.value === 'upload') {
+      const fd = new FormData()
+      for (const key of ['doc_id', 'title', 'doc_type', 'version', 'effective_date', 'expiry_date', 'status', 'specialty', 'sites', 'source']) {
+        fd.append(key, form[key] || '')
+      }
+      if (form.source === '手动录入') fd.set('source', selectedFile.value.name)
+      fd.append('file', selectedFile.value)
+      await api('/documents/upload', { method: 'POST', body: fd })
+    } else {
+      const payload = { ...form }
+      if (!payload.expiry_date) payload.expiry_date = null
+      await api('/documents', { method: 'POST', body: JSON.stringify(payload) })
+    }
     showCreate.value = false
     await load()
     await loadMeta()

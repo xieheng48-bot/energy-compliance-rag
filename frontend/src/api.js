@@ -27,14 +27,16 @@ export function clearAuth() {
 }
 
 export async function api(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) }
+  const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData
+  const headers = { ...(isForm ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) }
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
   const res = await fetch(`/api${path}`, { ...options, headers })
   if (res.status === 401) {
     clearAuth()
     if (!window.location.hash.includes('/login')) window.location.hash = '#/login'
-    throw new Error('登录已过期，请重新登录')
+    const data401 = await res.json().catch(() => ({}))
+    throw new Error(data401.detail || '登录已过期，请重新登录')
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.detail || '请求失败，请稍后重试')

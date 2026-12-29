@@ -9,14 +9,30 @@ Authorization: Bearer <access_token>
 
 ---
 
-## 1. 认证与用户
+## 1. 初始化、认证与用户
+
+### GET /api/auth/setup-status（无需鉴权）
+
+返回是否需要初始化企业管理员及组织名称：
+
+```json
+{"needs_setup": false, "organization_name": "XX能源集团有限公司", "app_name": "能源企业安全合规知识库问答系统", "version": "1.1.0"}
+```
+
+### POST /api/auth/setup（无需鉴权，仅首次可用）
+
+```json
+{"username": "admin", "password": "YourStrongPass1", "display_name": "安全管理员", "organization_name": "XX能源集团有限公司"}
+```
+
+系统已存在用户时返回 `400`；成功后返回 Token 与用户信息。密码需至少 8 位且包含字母和数字。
 
 ### POST /api/auth/login
 
 请求：
 
 ```json
-{"username": "admin", "password": "Admin@12345"}
+{"username": "admin", "password": "YourStrongPass1"}
 ```
 
 响应：
@@ -25,11 +41,25 @@ Authorization: Bearer <access_token>
 {
   "access_token": "<token>",
   "token_type": "bearer",
-  "user": {"username": "admin", "role": "admin", "display_name": "系统管理员"}
+  "user": {"id": 1, "username": "admin", "role": "admin", "display_name": "系统管理员"}
 }
 ```
 
-鉴权失败返回 `401`。
+鉴权失败返回 `401`；同一用户名连续 5 次失败后锁定 5 分钟，返回 `429`。
+
+### POST /api/auth/change-password
+
+```json
+{"old_password": "OldPass123", "new_password": "NewPass456"}
+```
+
+### 用户与权限管理（仅 admin）
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/users` | 用户列表（不返回密码哈希） |
+| POST | `/api/users` | 新增成员：`username`、`password`、`display_name`、`role`（admin/editor/viewer） |
+| PATCH | `/api/users/{id}` | 修改显示名、角色、启停用 `is_active`、重置密码 `new_password`；不能停用或降级当前登录账号 |
 
 ### GET /api/me
 
@@ -170,7 +200,7 @@ Authorization: Bearer <access_token>
 
 返回指定版本文档详情及 `clauses` 条款列表；未传 `version` 时返回最新生效日期版本。
 
-### POST /api/documents（管理员）
+### POST /api/documents（管理员 / 编辑）
 
 ```json
 {
@@ -190,7 +220,29 @@ Authorization: Bearer <access_token>
 
 同 `doc_id + version` 已存在时视为更新并重建条款索引。返回入库结果与条款数量。
 
-### DELETE /api/documents/{doc_id}?version=1.0（管理员）
+### POST /api/documents/upload（管理员 / 编辑）
+
+`multipart/form-data` 上传文件并解析入库，支持 `.pdf`、`.docx`、`.md`、`.markdown`、`.txt`，单文件 ≤ 20MB：
+
+| 字段 | 说明 |
+|---|---|
+| `file` | 上传文件（必填） |
+| `doc_id` / `title` / `effective_date` | 文档编号、标题、生效日期（必填） |
+| `version` / `status` / `doc_type` / `specialty` / `sites` / `expiry_date` / `source` | 元数据（可选） |
+
+```bash
+curl -X POST http://localhost:8000/api/documents/upload \
+  -H "Authorization: Bearer $TOKEN" \
+  -F "file=@./安全管理制度.pdf" \
+  -F "doc_id=ENERGY-SAFE-100" \
+  -F "title=安全管理制度" \
+  -F "version=1.0" \
+  -F "effective_date=2026-12-01" \
+  -F "specialty=作业安全" \
+  -F "sites=光伏,风电,储能"
+```
+
+### DELETE /api/documents/{doc_id}?version=1.0（管理员 / 编辑）
 
 不传 `version` 时删除该 `doc_id` 的所有版本及条款。
 

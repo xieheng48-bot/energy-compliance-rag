@@ -3,6 +3,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import time
 
@@ -35,6 +36,21 @@ def _b64encode(raw: bytes) -> str:
 def _b64decode(text: str) -> bytes:
     padding = "=" * (-len(text) % 4)
     return base64.urlsafe_b64decode(text + padding)
+
+
+def validate_password_strength(password: str) -> None:
+    """Enterprise password policy: at least 8 chars, letters + digits."""
+    if not password or len(password) < 8:
+        raise ValueError("密码长度至少 8 位")
+    if len(password) > 128:
+        raise ValueError("密码长度不能超过 128 位")
+    if not re.search(r"[A-Za-z]", password) or not re.search(r"\d", password):
+        raise ValueError("密码需同时包含字母和数字")
+
+
+def validate_username(username: str) -> None:
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", username or ""):
+        raise ValueError("用户名需为 3-32 位字母、数字、下划线、点或短横线")
 
 
 def create_token(subject: str, role: str, display_name: str = "") -> str:

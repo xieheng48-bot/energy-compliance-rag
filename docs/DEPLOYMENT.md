@@ -9,7 +9,9 @@ pip install -r backend/requirements.txt
 PYTHONPATH=. uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-首次启动会初始化 `data/app.db` 并自动导入 `data/policies/` 下的演示文档。
+首次启动会初始化 `data/app.db` 并自动导入 `data/policies/` 下的预置模板文档。
+
+首次打开前端会进入“初始化企业管理员”页面（无默认账号密码）；也可在启动前设置环境变量 `ADMIN_USERNAME`、`ADMIN_PASSWORD` 预设管理员。
 
 ### 前端
 
@@ -27,7 +29,10 @@ npm run dev
 
 ```bash
 cp .env.example .env
-# 生产环境请修改 AUTH_SECRET、ADMIN_PASSWORD
+# 生产环境请修改 AUTH_SECRET 与 ORGANIZATION_NAME
+# 可留空 ADMIN_PASSWORD，首次打开前端完成管理员初始化；也可在 .env 预设
+# ADMIN_USERNAME=admin
+# ADMIN_PASSWORD=StrongPassword1
 docker compose -f deploy/docker-compose.yml up -d --build
 docker compose -f deploy/docker-compose.yml ps
 docker compose -f deploy/docker-compose.yml logs -f backend
@@ -78,7 +83,9 @@ kubectl -n energy-compliance-rag logs deploy/energy-rag-backend --tail=100
 
 - 后端 Deployment 为 2 副本，配置 readiness/liveness 探针与滚动更新策略（`maxUnavailable: 0`）；
 - 数据持久化使用 PVC `energy-rag-data`（默认 5Gi）；
-- 生产建议将 SQLite 替换为 PostgreSQL（外部托管或集群内 StatefulSet），避免多副本写 SQLite 冲突；当前 2 副本主要用于演示滚动发布与无状态 API；
+- 生产建议将 SQLite 替换为 PostgreSQL（外部托管或集群内 StatefulSet），避免多副本写 SQLite 冲突；当前 2 副本主要用于验证滚动发布与无状态 API；
+- 登录安全：密码策略为至少 8 位且包含字母和数字；连续 5 次登录失败锁定该用户名 5 分钟；
+- 账号与权限：支持 admin（系统管理 + 知识库）/ editor（知识库维护）/ viewer（只读问答）；可在“用户与权限”中新增、停用、重置密码、调整角色。
 - Ingress 示例域名为 `energy-rag.example.com`，实际部署请替换并配置 TLS。
 
 ---

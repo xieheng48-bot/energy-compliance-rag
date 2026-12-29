@@ -28,11 +28,14 @@
             </div>
           </div>
           <dl class="kv-list" style="margin-top: 18px">
+            <dt>组织名称</dt><dd>{{ overview.organization_name }}</dd>
             <dt>应用名称</dt><dd>{{ overview.app_name }} v{{ overview.version }}</dd>
             <dt>存储方式</dt><dd>{{ overview.storage.type }}（{{ overview.storage.data_dir }}）</dd>
+            <dt>账号规模</dt><dd>{{ overview.storage.users }} 个企业账号</dd>
             <dt>鉴权方式</dt><dd>{{ overview.security.auth }}</dd>
-            <dt>权限模型</dt><dd>{{ overview.security.rbac }}</dd>
-            <dt>审计记录</dt><dd>{{ overview.security.audit }}（记录 trace_id / 模式 / 引用 / 耗时）</dd>
+            <dt>密码策略</dt><dd>{{ overview.security.password_policy }}</dd>
+            <dt>角色权限</dt><dd>{{ overview.security.rbac }}</dd>
+            <dt>审计记录</dt><dd>{{ overview.security.audit }}</dd>
             <dt>运行模式</dt><dd>支持 Docker Compose 与 Kubernetes 内网私有化部署</dd>
           </dl>
         </template>
@@ -116,7 +119,7 @@ kubectl apply -f deploy/k8s/ingress.yaml</pre>
               <div class="card-title" style="margin-bottom: 8px">调用示例</div>
               <pre class="code-block">TOKEN=$(curl -s -X POST http://localhost:8000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"Admin@12345"}' \
+  -d '{"username":"<管理员用户名>","password":"<管理员密码>"}' \
   | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
 
 curl -s -X POST http://localhost:8000/api/qa/ask \
@@ -124,7 +127,7 @@ curl -s -X POST http://localhost:8000/api/qa/ask \
   -H "Content-Type: application/json" \
   -d '{"question":"高处作业坠落高度基准面几米需要办理高处作业票？"}'</pre>
               <div class="alert alert-amber" style="margin-top: 12px">
-                生产环境请务必通过环境变量修改 ADMIN_PASSWORD 与 AUTH_SECRET，并通过 Nginx/Ingress 启用 HTTPS。
+                生产环境请务必通过环境变量修改 AUTH_SECRET，并通过 Nginx/Ingress 启用 HTTPS；首次部署建议在登录页完成企业管理员初始化，再在“用户与权限”中为团队成员分配独立账号。
               </div>
             </div>
           </div>

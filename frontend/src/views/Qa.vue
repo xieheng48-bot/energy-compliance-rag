@@ -127,9 +127,9 @@
         </div>
 
         <div class="card" style="background: #f8fafc">
-          <div class="card-title" style="margin-bottom: 8px; font-size: 13px">演示数据声明</div>
+          <div class="card-title" style="margin-bottom: 8px; font-size: 13px">数据与合规说明</div>
           <div style="font-size: 12px; color: var(--text-3); line-height: 1.7">
-            当前知识库为示例文本，仅用于验证企业级 RAG 的检索、引用、拒答与版本控制能力，不代表正式法规或企业制度。
+            知识库支持企业上传并维护现行有效的制度、规程与 SOP；系统默认按生效/废止日期过滤版本，所有回答保留来源与审计记录，正式作业请以企业发布文本及安全管理人员确认为准。
           </div>
         </div>
       </div>

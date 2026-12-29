@@ -49,6 +49,32 @@ class FeedbackRequest(BaseModel):
     comment: str = Field(default="", max_length=500)
 
 
+class SetupRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=32)
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str = Field(default="", max_length=64)
+    organization_name: str = Field(default="", max_length=100)
+
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class UserCreate(BaseModel):
+    username: str = Field(min_length=3, max_length=32)
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str = Field(default="", max_length=64)
+    role: Literal["admin", "editor", "viewer"] = "viewer"
+
+
+class UserUpdate(BaseModel):
+    display_name: Optional[str] = Field(default=None, max_length=64)
+    role: Optional[Literal["admin", "editor", "viewer"]] = None
+    is_active: Optional[bool] = None
+    new_password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+
+
 class DocumentCreate(BaseModel):
     doc_id: str = Field(min_length=2, max_length=80)
     title: str = Field(min_length=1, max_length=200)
